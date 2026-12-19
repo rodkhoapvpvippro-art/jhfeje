@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-accent="violet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>Lumina — Đăng nhập</title>
+  <meta name="description" content="Đăng nhập Lumina với ID, mật khẩu, Google, GitHub, Apple, Microsoft, Passkey và nhiều phương thức khác." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script>
+    /* Áp dụng theme đã lưu trước khi render để tránh nháy màu */
+    (function () {
+      try {
+        var d = document.documentElement;
+        var t = localStorage.getItem('lumina-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        d.dataset.theme = t;
+        var a = localStorage.getItem('lumina-accent');
+        if (a) d.dataset.accent = a;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- ============ SVG: filters, gradients, icon sprite ============ -->
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Liquid glass: khúc xạ nền phía sau kính -->
+      <filter id="liquid-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.007 0.01" numOctaves="2" seed="11" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="2.4" result="soft" />
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="64" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+      <filter id="liquid-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.02 0.024" numOctaves="1" seed="3" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="1.6" result="soft" />
+        <feDisplacementMap in="SourceGraphic" in2="soft" scale="46" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+
+      <linearGradient id="lg-brand" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" style="stop-color: var(--a1)" />
+        <stop offset="1" style="stop-color: var(--a2)" />
+      </linearGradient>
+
+      <!-- Icon sprite (stroke icons) -->
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2.5" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2.5" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" /></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" /><circle cx="12" cy="12" r="3" /></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.73 5.08A10.4 10.4 0 0 1 12 5c4.48 0 8.27 2.94 9.54 7a10.6 10.6 0 0 1-1.55 3.03" /><path d="M6.61 6.61A13.5 13.5 0 0 0 2 12s3 7 10 7a9.7 9.7 0 0 0 5.39-1.61" /><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" /><path d="m2 2 20 20" /></symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></symbol>
+      <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></symbol>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4m0 4h.01" /></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4m0-4h.01" /></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 14.06 8.5 19l-1.44-4.94L2 12.5l5.06-1.44L8.5 6l1.44 5.06L15 12.5z" /><path d="M18 3v4m-2-2h4m-1 12v4m-2-2h4" /></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><path d="M2.59 17.41A2 2 0 0 0 2 18.83V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.17a2 2 0 0 0 1.42-.59l.81-.81a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r="1" /></symbol>
+      <symbol id="i-caps" viewBox="0 0 24 24"><path d="M9 18v-6H5l7-7 7 7h-4v6H9z" /><path d="M9 21h6" /></symbol>
+      <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4" /><path d="M14 13.12c0 2.38 0 6.38-1 8.88" /><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02" /><path d="M2 12a10 10 0 0 1 18-6" /><path d="M2 16h.01" /><path d="M21.8 16c.2-2 .13-5.35 0-6" /><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2" /><path d="M8.65 22c.21-.66.45-1.32.57-2" /><path d="M9 6.8a6 6 0 0 1 9 5.2v2" /></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2" /><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z" /></symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24"><rect width="5" height="5" x="3" y="3" rx="1" /><rect width="5" height="5" x="16" y="3" rx="1" /><rect width="5" height="5" x="3" y="16" rx="1" /><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1" /></symbol>
+      <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" /></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" /><path d="M21 3v5h-5" /><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" /><path d="M8 16H3v5" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+      <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M19 8v6M22 11h-6" /></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect width="14" height="20" x="5" y="2" rx="2.5" /><path d="M12 18h.01" /></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ Background ============ -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg__blobs" id="blobs">
+      <span class="blob blob--1"></span>
+      <span class="blob blob--2"></span>
+      <span class="blob blob--3"></span>
+      <span class="blob blob--4"></span>
+    </div>
+    <div class="bg__grid"></div>
+    <div class="bg__spot" id="gridSpot"></div>
+    <div class="bg__orb" id="cursorOrb"></div>
+    <canvas class="bg__trail" id="trail"></canvas>
+    <div class="bg__noise"></div>
+  </div>
+
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+  <!-- ============ Top bar ============ -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Lumina — Trang chủ">
+      <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lg-brand)" />
+        <path d="M20 8.5c4.8 5.4 7.4 9.4 7.4 13.1a7.4 7.4 0 0 1-14.8 0c0-3.7 2.6-7.7 7.4-13.1z" fill="#fff" fill-opacity=".94" />
+        <ellipse cx="17.4" cy="21.2" rx="1.6" ry="2.4" fill="url(#lg-brand)" opacity=".55" />
+      </svg>
+      <span>Lumina</span>
+    </a>
+
+    <div class="controls glass">
+      <div class="glass__layers" aria-hidden="true">
+        <div class="glass__effect"></div>
+        <div class="glass__tint"></div>
+        <div class="glass__shine"></div>
+      </div>
+      <div class="swatches" role="radiogroup" aria-label="Màu chủ đạo">
+        <button class="swatch" type="button" role="radio" aria-checked="true" data-accent-btn="violet" aria-label="Tím mộng mơ" style="--c1:#8B5CF6;--c2:#EC4899"><span></span></button>
+        <button class="swatch" type="button" role="radio" aria-checked="false" data-accent-btn="ocean" aria-label="Xanh đại dương" style="--c1:#06B6D4;--c2:#3B82F6"><span></span></button>
+        <button class="swatch" type="button" role="radio" aria-checked="false" data-accent-btn="sunset" aria-label="Hoàng hôn" style="--c1:#F97316;--c2:#F43F5E"><span></span></button>
+        <button class="swatch" type="button" role="radio" aria-checked="false" data-accent-btn="emerald" aria-label="Ngọc lục bảo" style="--c1:#10B981;--c2:#06B6D4"><span></span></button>
+      </div>
+      <span class="controls__sep" aria-hidden="true"></span>
+      <button class="icon-btn theme-toggle" id="themeToggle" type="button" aria-label="Chuyển sang giao diện sáng">
+        <svg class="i i-sun"><use href="#i-sun" /></svg>
+        <svg class="i i-moon"><use href="#i-moon" /></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ Main ============ -->
+  <main class="layout">
+    <!-- Hero (desktop) -->
+    <section class="hero" id="hero" aria-labelledby="heroTitle">
+      <span class="eyebrow" style="--i:0">
+        <svg class="i"><use href="#i-sparkles" /></svg>
+        Nền tảng định danh thế hệ mới
+      </span>
+      <h1 class="hero__title" id="heroTitle" style="--i:1">
+        Đăng nhập một lần,<br />
+        <span class="text-gradient">mở khóa mọi trải nghiệm.</span>
+      </h1>
+      <p class="hero__desc" style="--i:2">
+        Lumina bảo vệ tài khoản của bạn bằng mã hóa đầu-cuối, xác thực đa lớp và Passkey — nhanh và nhẹ như một cái chạm.
+      </p>
+
+      <ul class="hero__features">
+        <li class="feature" style="--i:3">
+          <span class="feature__icon"><svg class="i"><use href="#i-shield" /></svg></span>
+          <div><strong>Mã hóa đầu-cuối</strong><span>AES-256 &amp; TLS 1.3 cho mọi phiên đăng nhập</span></div>
+        </li>
+        <li class="feature" style="--i:4">
+          <span class="feature__icon"><svg class="i"><use href="#i-fingerprint" /></svg></span>
+          <div><strong>Passkey &amp; sinh trắc học</strong><span>Không cần nhớ mật khẩu phức tạp</span></div>
+        </li>
+        <li class="feature" style="--i:5">
+          <span class="feature__icon"><svg class="i"><use href="#i-zap" /></svg></span>
+          <div><strong>Đăng nhập một chạm</strong><span>Google, GitHub, Apple, Microsoft…</span></div>
+        </li>
+      </ul>
+
+      <dl class="hero__stats" style="--i:6">
+        <div><dt>Người dùng tin tưởng</dt><dd data-count="2.4" data-decimals="1" data-suffix="M+">2.4M+</dd></div>
+        <div><dt>Thời gian hoạt động</dt><dd data-count="99.99" data-decimals="2" data-suffix="%">99.99%</dd></div>
+        <div><dt>Đánh giá trung bình</dt><dd data-count="4.9" data-decimals="1" data-suffix="/5">4.9/5</dd></div>
+      </dl>
+    </section>
+
+    <!-- Login card -->
+    <div class="card-wrap" id="cardWrap">
+      <div class="lens lens--back" aria-hidden="true">
+        <div class="glass__layers"><div class="glass__effect"></div><div class="glass__tint"></div><div class="glass__shine"></div></div>
+      </div>
+
+      <section class="card glass" id="card" aria-label="Biểu mẫu đăng nhập">
+        <div class="glass__layers" aria-hidden="true">
+          <div class="glass__effect"></div>
+          <div class="glass__tint"></div>
+          <div class="glass__specular"></div>
+          <div class="glass__prism"></div>
+          <div class="glass__shine"></div>
+        </div>
+        <div class="glass__edge" aria-hidden="true"></div>
+
+        <div class="views" id="views">
+          <!-- ===== VIEW: LOGIN ===== -->
+          <form class="view is-active" data-view="login" id="loginForm" novalidate>
+            <header class="view__head" data-stagger style="--i:0">
+              <div class="logo-orb" aria-hidden="true">
+                <svg class="brand__mark" viewBox="0 0 40 40">
+                  <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lg-brand)" />
+                  <path d="M20 8.5c4.8 5.4 7.4 9.4 7.4 13.1a7.4 7.4 0 0 1-14.8 0c0-3.7 2.6-7.7 7.4-13.1z" fill="#fff" fill-opacity=".94" />
+                  <ellipse cx="17.4" cy="21.2" rx="1.6" ry="2.4" fill="url(#lg-brand)" opacity=".55" />
+                </svg>
+              </div>
+              <h2 class="view__title" tabindex="-1">Chào mừng trở lại</h2>
+              <p class="view__desc">Đăng nhập để tiếp tục hành trình cùng <strong>Lumina</strong>.</p>
+            </header>
+
+            <div class="field" data-stagger style="--i:1">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-user" /></svg>
+                <input id="loginId" name="id" type="text" placeholder=" " autocomplete="username" autocapitalize="none" spellcheck="false" required data-rule="id" aria-describedby="idError" />
+                <label for="loginId">ID / Email / Số điện thoại</label>
+                <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="idError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div class="field field--password" data-stagger style="--i:2">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-lock" /></svg>
+                <input id="loginPassword" name="password" type="password" placeholder=" " autocomplete="current-password" required data-rule="password" aria-describedby="pwError capsHint" />
+                <label for="loginPassword">Mật khẩu</label>
+                <button type="button" class="field__toggle" id="pwToggle" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="loginPassword">
+                  <svg class="i i-eye"><use href="#i-eye" /></svg>
+                  <svg class="i i-eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="pwError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+              <div class="field__msg field__msg--caps">
+                <p class="field__hint" id="capsHint"><svg class="i"><use href="#i-caps" /></svg><span>Caps Lock đang bật</span></p>
+              </div>
+            </div>
+
+            <div class="form-row" data-stagger style="--i:3">
+              <label class="check">
+                <input type="checkbox" id="remember" name="remember" />
+                <span class="check__box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+                <span>Ghi nhớ đăng nhập</span>
+              </label>
+              <button type="button" class="link" data-goto="forgot">Quên mật khẩu?</button>
+            </div>
+
+            <div data-stagger style="--i:4">
+              <button type="submit" class="btn btn--primary" id="loginSubmit" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Đăng nhập</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="divider" data-stagger style="--i:5"><span>hoặc đăng nhập với</span></div>
+
+            <div class="social" data-stagger style="--i:6">
+              <button type="button" class="social__btn" data-provider="Google" data-magnetic="0.2" data-ripple style="--brand:#4285F4">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
+                  <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z" />
+                  <path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.49 12c0-.73.13-1.43.35-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.78.43 3.45 1.18 4.93l3.66-2.84z" />
+                  <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15A10.6 10.6 0 0 0 12 1 11 11 0 0 0 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
+                </svg>
+                <span>Google</span>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn" data-provider="GitHub" data-magnetic="0.2" data-ripple style="--brand:var(--text)">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.73.5.5 5.73.5 12.02c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56l-.02-1.96c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14l-.01 3.17c0 .31.21.68.8.56A11.53 11.53 0 0 0 23.5 12.02C23.5 5.73 18.27.5 12 .5z" /></svg>
+                <span>GitHub</span>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="social social--icons" data-stagger style="--i:7">
+              <button type="button" class="social__btn social__btn--icon" data-provider="Apple" data-tip="Apple" aria-label="Đăng nhập bằng Apple" data-magnetic="0.35" data-ripple style="--brand:var(--text)">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.47.83-.72 0-1.82-.81-3-.79a4.4 4.4 0 0 0-3.76 2.28c-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74 1.38 0 1.77.74 2.98.72 1.23-.02 2.01-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.66zM14.1 5.84c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.66 1.37-.58.67-1.09 1.75-.96 2.79 1.02.08 2.05-.52 2.68-1.27z" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn social__btn--icon" data-provider="Microsoft" data-tip="Microsoft" aria-label="Đăng nhập bằng Microsoft" data-magnetic="0.35" data-ripple style="--brand:#00A4EF">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9.5" height="9.5" fill="#F25022" /><rect x="12.5" y="2" width="9.5" height="9.5" fill="#7FBA00" /><rect x="2" y="12.5" width="9.5" height="9.5" fill="#00A4EF" /><rect x="12.5" y="12.5" width="9.5" height="9.5" fill="#FFB900" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn social__btn--icon" data-provider="Facebook" data-tip="Facebook" aria-label="Đăng nhập bằng Facebook" data-magnetic="0.35" data-ripple style="--brand:#1877F2">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.23 2.68.23v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn social__btn--icon" data-provider="X" data-tip="X (Twitter)" aria-label="Đăng nhập bằng X" data-magnetic="0.35" data-ripple style="--brand:var(--text)">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24H16.17l-5.21-6.82-5.97 6.82H1.68l7.73-8.84L1.25 2.25H8.08l4.71 6.23zm-1.16 17.52h1.83L7.08 4.13H5.12z" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn social__btn--icon" data-provider="Discord" data-tip="Discord" aria-label="Đăng nhập bằng Discord" data-magnetic="0.35" data-ripple style="--brand:#5865F2">
+                <span class="fx" aria-hidden="true"></span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#5865F2" d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.61 1.25a18.3 18.3 0 0 0-5.49 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13 13 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.07 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.77 1.36 1.22 1.99a.08.08 0 0 0 .09.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="social__btn social__btn--icon" data-provider="Passkey" data-tip="Passkey / Vân tay" aria-label="Đăng nhập bằng Passkey" data-magnetic="0.35" data-ripple style="--brand:var(--link)">
+                <span class="fx" aria-hidden="true"></span>
+                <svg class="i" aria-hidden="true"><use href="#i-fingerprint" /></svg>
+                <span class="social__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div class="alt-methods" data-stagger style="--i:8">
+              <button type="button" class="alt-pill" data-goto="qr" data-magnetic="0.18" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <svg class="i" aria-hidden="true"><use href="#i-qr" /></svg>
+                <span>Mã QR</span>
+              </button>
+              <button type="button" class="alt-pill" data-goto="otp" data-magnetic="0.18" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <svg class="i" aria-hidden="true"><use href="#i-hash" /></svg>
+                <span>Mã OTP / Magic Link</span>
+              </button>
+            </div>
+
+            <p class="view__foot" data-stagger style="--i:9">
+              Chưa có tài khoản? <button type="button" class="link" id="signupLink" data-goto="signup">Đăng ký miễn phí</button>
+            </p>
+          </form>
+
+          <!-- ===== VIEW: FORGOT PASSWORD ===== -->
+          <form class="view" data-view="forgot" id="forgotForm" novalidate inert>
+            <button type="button" class="back-btn" data-goto="login" data-stagger style="--i:0">
+              <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại
+            </button>
+            <header class="view__head" data-stagger style="--i:1">
+              <div class="view__badge" aria-hidden="true"><svg class="i"><use href="#i-key" /></svg></div>
+              <h2 class="view__title" tabindex="-1">Quên mật khẩu?</h2>
+              <p class="view__desc">Đừng lo! Nhập email đã đăng ký, chúng tôi sẽ gửi cho bạn liên kết để đặt lại mật khẩu.</p>
+            </header>
+
+            <div class="field" data-stagger style="--i:2">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-mail" /></svg>
+                <input id="forgotEmail" name="email" type="email" placeholder=" " autocomplete="email" inputmode="email" spellcheck="false" required data-rule="email" aria-describedby="forgotError" />
+                <label for="forgotEmail">Email khôi phục</label>
+                <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="forgotError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div data-stagger style="--i:3">
+              <button type="submit" class="btn btn--primary" id="forgotSubmit" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Gửi liên kết đặt lại</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <p class="view__foot" data-stagger style="--i:4">
+              Đã nhớ ra mật khẩu? <button type="button" class="link" data-goto="login">Đăng nhập</button>
+            </p>
+          </form>
+
+          <!-- ===== VIEW: EMAIL SENT ===== -->
+          <div class="view view--center" data-view="sent" inert>
+            <header class="view__head" data-stagger style="--i:0">
+              <div class="view__badge view__badge--pulse" aria-hidden="true"><svg class="i"><use href="#i-inbox" /></svg></div>
+              <h2 class="view__title" tabindex="-1">Kiểm tra hộp thư</h2>
+              <p class="view__desc">Chúng tôi đã gửi liên kết đặt lại mật khẩu tới<br /><strong id="sentEmail">email của bạn</strong></p>
+            </header>
+            <div data-stagger style="--i:1">
+              <a class="btn btn--primary" href="mailto:" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Mở ứng dụng Email</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+              </a>
+            </div>
+            <div class="view__stack" data-stagger style="--i:2">
+              <button type="button" class="btn btn--ghost" data-goto="reset" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Nhập mã xác nhận &amp; đặt lại</span>
+              </button>
+            </div>
+            <p class="view__foot" data-stagger style="--i:3">
+              Chưa nhận được email? <button type="button" class="link" id="resendBtn" disabled>Gửi lại sau 30s</button>
+            </p>
+            <div data-stagger style="--i:4">
+              <button type="button" class="back-btn back-btn--center" data-goto="login">
+                <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại đăng nhập
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== VIEW: SUCCESS ===== -->
+          <div class="view view--center" data-view="success" inert>
+            <header class="view__head" data-stagger style="--i:0">
+              <div class="success-badge" aria-hidden="true">
+                <svg viewBox="0 0 52 52">
+                  <circle class="success-badge__circle" cx="26" cy="26" r="23" />
+                  <path class="success-badge__check" d="M16 27l7 7 14-15" />
+                </svg>
+              </div>
+              <h2 class="view__title" tabindex="-1">Đăng nhập thành công!</h2>
+              <p class="view__desc">Chào mừng trở lại, <strong id="welcomeName">bạn</strong>.<br />Đang chuẩn bị không gian làm việc của bạn…</p>
+            </header>
+            <div class="progress" data-stagger style="--i:1" role="progressbar" aria-label="Đang chuyển hướng" aria-valuemin="0" aria-valuemax="100"><span></span></div>
+            <div data-stagger style="--i:2">
+              <button type="button" class="btn btn--ghost" id="logoutBtn" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== VIEW: SIGN UP ===== -->
+          <form class="view" data-view="signup" id="signupForm" novalidate inert>
+            <button type="button" class="back-btn" data-goto="login" data-stagger style="--i:0">
+              <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại
+            </button>
+            <header class="view__head" data-stagger style="--i:1">
+              <div class="view__badge" aria-hidden="true"><svg class="i"><use href="#i-user-plus" /></svg></div>
+              <h2 class="view__title" tabindex="-1">Tạo tài khoản mới</h2>
+              <p class="view__desc">Khám phá trải nghiệm liền mạch cùng <strong>Lumina</strong>.</p>
+            </header>
+
+            <div class="field" data-stagger style="--i:2">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-user" /></svg>
+                <input id="signupId" name="signupId" type="text" placeholder=" " autocomplete="username" autocapitalize="none" spellcheck="false" required data-rule="id" aria-describedby="signupIdError" />
+                <label for="signupId">ID hoặc tên hiển thị</label>
+                <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="signupIdError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div class="field" data-stagger style="--i:3">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-mail" /></svg>
+                <input id="signupEmail" name="signupEmail" type="email" placeholder=" " autocomplete="email" inputmode="email" spellcheck="false" required data-rule="email" aria-describedby="signupEmailError" />
+                <label for="signupEmail">Email cá nhân</label>
+                <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="signupEmailError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div class="field field--password" data-stagger style="--i:4">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-lock" /></svg>
+                <input id="signupPassword" name="signupPassword" type="password" placeholder=" " autocomplete="new-password" required data-rule="password" data-strength="signupStrength" aria-describedby="signupPwError signupStrengthText" />
+                <label for="signupPassword">Tạo mật khẩu</label>
+                <button type="button" class="field__toggle" data-pw-toggle="signupPassword" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="signupPassword">
+                  <svg class="i i-eye"><use href="#i-eye" /></svg>
+                  <svg class="i i-eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <div class="strength" id="signupStrength" data-level="0" aria-live="polite">
+                <div class="strength__bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <span class="strength__label" id="signupStrengthText">Tối thiểu 6 ký tự, nên có chữ hoa &amp; số</span>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="signupPwError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div data-stagger style="--i:5">
+              <button type="submit" class="btn btn--primary" id="signupSubmit" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Tạo tài khoản</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <p class="view__foot" data-stagger style="--i:6">
+              Đã có tài khoản? <button type="button" class="link" data-goto="login">Đăng nhập ngay</button>
+            </p>
+          </form>
+
+          <!-- ===== VIEW: QR CODE LOGIN ===== -->
+          <div class="view view--center" data-view="qr" id="qrView" inert>
+            <div class="view__top-left" data-stagger style="--i:0">
+              <button type="button" class="back-btn" data-goto="login">
+                <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại
+              </button>
+            </div>
+            <header class="view__head" data-stagger style="--i:1">
+              <h2 class="view__title" tabindex="-1">Đăng nhập bằng mã QR</h2>
+              <p class="view__desc">Mở ứng dụng <strong>Lumina</strong> trên điện thoại và hướng camera vào mã bên dưới.</p>
+            </header>
+
+            <div class="qr-stage" data-stagger style="--i:2">
+              <div class="qr-box" id="qrBox">
+                <svg class="qr-svg" id="qrSvg" viewBox="0 0 21 21" role="img" aria-label="Mã QR đăng nhập Lumina"></svg>
+                <span class="qr-box__scan" aria-hidden="true"></span>
+                <span class="qr-box__logo" aria-hidden="true">
+                  <svg viewBox="0 0 40 40">
+                    <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lg-brand)" />
+                    <path d="M20 8.5c4.8 5.4 7.4 9.4 7.4 13.1a7.4 7.4 0 0 1-14.8 0c0-3.7 2.6-7.7 7.4-13.1z" fill="#fff" />
+                  </svg>
+                </span>
+              </div>
+              <div class="qr-meta">
+                <span class="qr-timer" id="qrTimer">Hiệu lực còn <strong>60s</strong></span>
+                <button type="button" class="qr-refresh" id="qrRefresh" aria-label="Làm mới mã QR">
+                  <svg class="i"><use href="#i-refresh" /></svg> Làm mới
+                </button>
+              </div>
+            </div>
+
+            <div class="view__stack" data-stagger style="--i:3">
+              <button type="button" class="btn btn--primary" id="qrSimulate" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <svg class="i" aria-hidden="true"><use href="#i-phone" /></svg>
+                <span class="btn__label">Xác nhận quét (Demo)</span>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ===== VIEW: OTP / PASSWORDLESS LOGIN ===== -->
+          <form class="view" data-view="otp" id="otpForm" novalidate inert>
+            <button type="button" class="back-btn" data-goto="login" data-stagger style="--i:0">
+              <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại
+            </button>
+            <header class="view__head" data-stagger style="--i:1">
+              <div class="view__badge" aria-hidden="true"><svg class="i"><use href="#i-hash" /></svg></div>
+              <h2 class="view__title" tabindex="-1">Đăng nhập bằng mã OTP</h2>
+              <p class="view__desc" id="otpDesc">Nhập Email hoặc SĐT để nhận mã xác thực 6 số một lần.</p>
+            </header>
+
+            <div id="otpStep1" data-stagger style="--i:2">
+              <div class="field">
+                <div class="field__control">
+                  <svg class="i field__icon"><use href="#i-mail" /></svg>
+                  <input id="otpTarget" name="otpTarget" type="text" placeholder=" " autocomplete="email" spellcheck="false" required data-rule="id" aria-describedby="otpTargetError" />
+                  <label for="otpTarget">Email hoặc Số điện thoại</label>
+                  <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+                </div>
+                <div class="field__msg">
+                  <p class="field__error" id="otpTargetError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+                </div>
+              </div>
+              <button type="button" class="btn btn--primary" id="otpSendBtn" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Gửi mã xác thực</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div id="otpStep2" hidden>
+              <div class="otp-grid" id="otpGrid" role="group" aria-label="Nhập 6 chữ số mã OTP">
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="Chữ số 1" />
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 2" />
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 3" />
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 4" />
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 5" />
+                <input class="otp-digit" type="text" inputmode="numeric" maxlength="1" aria-label="Chữ số 6" />
+              </div>
+              <p class="otp-hint" id="otpDemoHint"></p>
+              <button type="submit" class="btn btn--primary" id="otpVerifyBtn" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Xác nhận đăng nhập</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+              <p class="view__foot">
+                <button type="button" class="link" id="otpChangeTarget">Đổi địa chỉ nhận mã</button>
+              </p>
+            </div>
+          </form>
+
+          <!-- ===== VIEW: RESET PASSWORD ===== -->
+          <form class="view" data-view="reset" id="resetForm" novalidate inert>
+            <button type="button" class="back-btn" data-goto="sent" data-stagger style="--i:0">
+              <svg class="i"><use href="#i-arrow-left" /></svg> Quay lại
+            </button>
+            <header class="view__head" data-stagger style="--i:1">
+              <div class="view__badge" aria-hidden="true"><svg class="i"><use href="#i-key" /></svg></div>
+              <h2 class="view__title" tabindex="-1">Đặt lại mật khẩu</h2>
+              <p class="view__desc">Nhập mã 6 số trong hộp thư và chọn mật khẩu mới an toàn.</p>
+            </header>
+
+            <div class="field" data-stagger style="--i:2">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-hash" /></svg>
+                <input id="resetCode" name="resetCode" type="text" inputmode="numeric" maxlength="6" placeholder=" " autocomplete="one-time-code" required data-rule="code" aria-describedby="resetCodeError" />
+                <label for="resetCode">Mã xác nhận 6 số</label>
+                <svg class="i field__valid" aria-hidden="true"><use href="#i-check" /></svg>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="resetCodeError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div class="field field--password" data-stagger style="--i:3">
+              <div class="field__control">
+                <svg class="i field__icon"><use href="#i-lock" /></svg>
+                <input id="resetPassword" name="resetPassword" type="password" placeholder=" " autocomplete="new-password" required data-rule="password" data-strength="resetStrength" aria-describedby="resetPwError resetStrengthText" />
+                <label for="resetPassword">Mật khẩu mới</label>
+                <button type="button" class="field__toggle" data-pw-toggle="resetPassword" aria-label="Hiện mật khẩu" aria-pressed="false" aria-controls="resetPassword">
+                  <svg class="i i-eye"><use href="#i-eye" /></svg>
+                  <svg class="i i-eye-off"><use href="#i-eye-off" /></svg>
+                </button>
+              </div>
+              <div class="strength" id="resetStrength" data-level="0" aria-live="polite">
+                <div class="strength__bars" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <span class="strength__label" id="resetStrengthText">Tối thiểu 6 ký tự, nên có chữ hoa &amp; số</span>
+              </div>
+              <div class="field__msg">
+                <p class="field__error" id="resetPwError" role="alert"><svg class="i"><use href="#i-alert" /></svg><span class="field__error-text"></span></p>
+              </div>
+            </div>
+
+            <div data-stagger style="--i:4">
+              <button type="submit" class="btn btn--primary" id="resetSubmit" data-magnetic="0.12" data-ripple>
+                <span class="fx" aria-hidden="true"></span>
+                <span class="btn__label">Cập nhật mật khẩu</span>
+                <svg class="i btn__icon" aria-hidden="true"><use href="#i-arrow-right" /></svg>
+                <span class="btn__spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <div class="lens lens--front" aria-hidden="true">
+        <div class="glass__layers"><div class="glass__effect"></div><div class="glass__tint"></div><div class="glass__shine"></div></div>
+      </div>
+
+      <p class="card-foot">
+        Bằng việc tiếp tục, bạn đồng ý với <a href="#terms" data-modal="terms">Điều khoản</a> &amp; <a href="#privacy" data-modal="privacy">Chính sách bảo mật</a>.
+      </p>
+    </div>
+  </main>
+
+  <!-- ============ Legal Liquid Glass Modal ============ -->
+  <div class="modal" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__panel glass">
+      <div class="glass__layers" aria-hidden="true">
+        <div class="glass__effect"></div>
+        <div class="glass__tint"></div>
+        <div class="glass__shine"></div>
+      </div>
+      <header class="modal__head">
+        <h3 class="modal__title" id="modalTitle">Điều khoản sử dụng</h3>
+        <button type="button" class="icon-btn modal__close" data-modal-close aria-label="Đóng hộp thoại">
+          <svg class="i"><use href="#i-close" /></svg>
+        </button>
+      </header>
+      <div class="modal__body" id="modalBody"></div>
+      <footer class="modal__foot">
+        <button type="button" class="btn btn--primary" data-modal-close data-magnetic="0.12" data-ripple>
+          <span class="fx" aria-hidden="true"></span>
+          <span class="btn__label">Đã hiểu</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
